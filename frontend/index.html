@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWise</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>CloudWise</h1><p>Pick a service model, compare monthly cost and watch a day of auto-scaling.</p>
+<p id="msg" role="alert"></p>
+<form id="login">
+<label>Username <input name="user" required></label>
+<label>Password <input name="pass" type="password" required></label>
+<button>Log in</button></form>
+<main id="app" hidden>
+<form id="assess">
+<label>Project name <input name="name" required maxlength="60"></label>
+<label>Users <input name="users" type="number" value="200" min="1" required></label>
+<label>Storage (GB) <input name="storageGB" type="number" value="50" min="0" required></label>
+<label>Peak requests per second <input name="peakRps" type="number" value="900" min="1" required></label>
+<label>Control needed <select name="control"><option value="low">Low</option><option value="high">High (OS level)</option></select></label>
+<label class="c"><input type="checkbox" name="customCode" checked> We write our own code</label>
+<label class="c"><input type="checkbox" name="sensitive"> Sensitive data</label>
+<label class="c"><input type="checkbox" name="variable" checked> Traffic varies a lot</label>
+<label class="c"><input type="checkbox" name="community"> Shared by several colleges</label>
+<button>Get advice</button></form>
+<section id="out" hidden>
+<h2 id="verdict"></h2><ul id="why"></ul>
+<h3>Monthly cost</h3><table id="costs"></table>
+<h3>Servers over 24 hours</h3><div id="chart"></div><p id="saving"></p>
+</section>
+<h3>Past assessments</h3><ul id="history"></ul>
+</main>
+<script src="config.js"></script><script src="app.js"></script></body></html>

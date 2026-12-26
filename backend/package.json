@@ -1,0 +1,1 @@
+{"name":"cloudwise-api","version":"1.0.0","main":"server.js","engines":{"node":">=18"},"scripts":{"start":"node server.js","test":"node --test"},"dependencies":{"cors":"^2.8.5","dotenv":"^18.0.10","express":"^4.21.0","mongodb":"^6.8.0"}}
