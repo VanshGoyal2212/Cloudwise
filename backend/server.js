@@ -11,11 +11,28 @@ if (!APP_USER || !APP_PASS || !TOKEN_SECRET) throw new Error('Set APP_USER, APP_
 const sign = s => crypto.createHmac('sha256', TOKEN_SECRET).update(s).digest('hex');
 const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sign(a)), Buffer.from(sign(b)));
 const memory = [];
-let col;
+
+let colPromise;
+async function getCol() {
+  if (!MONGODB_URI) return null;
+  if (!colPromise) {
+    colPromise = new MongoClient(MONGODB_URI)
+      .connect()
+      .then(client => client.db('cloudwise').collection('assessments'));
+  }
+  return colPromise;
+}
 
 const app = express();
 app.use(cors({ origin: CORS_ORIGIN || '*' }), express.json({ limit: '10kb' }));
-app.get('/health', (req, res) => res.json({ status: 'ok', storage: col ? 'mongodb' : 'memory', uptime: process.uptime() }));
+
+app.get('/health', async (req, res, next) => {
+  try {
+    const col = await getCol();
+    res.json({ status: 'ok', storage: col ? 'mongodb' : 'memory', uptime: process.uptime() });
+  } catch (e) { next(e); }
+});
+
 app.get('/api/rates', (req, res) => res.json(RATES));
 
 app.post('/api/login', (req, res) => {
@@ -39,22 +56,26 @@ app.post('/api/assessments', async (req, res, next) => {
     const error = validate(req.body);
     if (error) return res.status(400).json({ error });
     const result = assess(req.body);
+    const col = await getCol();
     if (col) await col.insertOne({ ...result }); else memory.unshift(result);
     memory.length = Math.min(memory.length, 20);
     res.status(201).json(result);
   } catch (e) { next(e); }
 });
+
 app.get('/api/assessments', async (req, res, next) => {
   try {
+    const col = await getCol();
     res.json(col ? await col.find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).limit(20).toArray() : memory);
   } catch (e) { next(e); }
 });
+
 app.use((err, req, res, next) => res.status(err.status || 500).json({ error: 'Request failed.' }));
 
-(async () => {
-  if (MONGODB_URI) {
-    const client = await new MongoClient(MONGODB_URI).connect();
-    col = client.db('cloudwise').collection('assessments');
-  }
-  app.listen(PORT, () => console.log(`CloudWise API on ${PORT}`));
-})();
+if (require.main === module) {
+  getCol().then(() => {
+    app.listen(PORT, () => console.log(`CloudWise API on ${PORT}`));
+  });
+}
+
+module.exports = app;
