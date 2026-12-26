@@ -16,9 +16,16 @@ let colPromise;
 async function getCol() {
   if (!MONGODB_URI) return null;
   if (!colPromise) {
-    colPromise = new MongoClient(MONGODB_URI)
+    colPromise = new MongoClient(MONGODB_URI, {
+      tls: true,
+      serverSelectionTimeoutMS: 5000,
+    })
       .connect()
-      .then(client => client.db('cloudwise').collection('assessments'));
+      .then(client => client.db('cloudwise').collection('assessments'))
+      .catch(err => {
+        colPromise = null;
+        throw err;
+      });
   }
   return colPromise;
 }
