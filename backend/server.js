@@ -1,4 +1,4 @@
-require('../frontend/backend/node_modules/dotenv/dist').config();
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
