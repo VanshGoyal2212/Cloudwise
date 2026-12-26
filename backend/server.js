@@ -70,7 +70,10 @@ app.get('/api/assessments', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.use((err, req, res, next) => res.status(err.status || 500).json({ error: 'Request failed.' }));
+app.use((err, req, res, next) => {
+  console.error('API Error:', err);
+  res.status(err.status || 500).json({ error: err.message || 'Request failed.' });
+});
 
 if (require.main === module) {
   getCol().then(() => {
